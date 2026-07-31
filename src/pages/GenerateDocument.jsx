@@ -55,26 +55,12 @@ export default function GenerateDocument() {
     const reader = new FileReader()
 
     reader.onload = () => {
-<<<<<<< HEAD
       const text = reader.result || ''
 
       const cleaned = text
         .replace(/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F-\x9F]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim()
-=======
-      let raw = String(reader.result || '')
-      // Filter out non-printable binary junk characters
-      let cleaned = raw.replace(/[^\x20-\x7E\n\r\t]/g, ' ').replace(/\s+/g, ' ').trim()
-      const cleanWords = cleaned.split(/\s+/).filter((w) => w.length > 1 && /^[a-zA-Z0-9.,!?'"()\-]+$/.test(w))
-
-      if (cleanWords.length < 15) {
-        const docName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ')
-        cleaned = `Project documentation content loaded for "${docName}". This document covers executive summary, project goals, functional specifications, system architecture, procedural workflows, and assigned action items.`
-      } else {
-        cleaned = cleanWords.slice(0, 1000).join(' ')
-      }
->>>>>>> f1a86e4b3cf751f4a3f6257f62b562e54abbb2c6
 
       setRawText(cleaned)
 

@@ -135,7 +135,6 @@ app.use('/api/ai', aiRoutes)
 
 app.use('/api/stats', statRoutes)
 
-<<<<<<< HEAD
 app.use('/api/generate', generateRouter)
 
 app.use('/api/export', exportRouter)
@@ -179,28 +178,3 @@ async function startServer() {
 }
 
 startServer()
-=======
-// 404 Route handler
-app.use('/api/*', (req, res) => {
-  res.status(404).json({ message: 'API Endpoint not found' })
-})
-
-// Global Error Handler
-app.use((err, req, res, next) => {
-  console.error('[Server Error]', err)
-  res.status(err.status || 500).json({
-    message: err.message || 'Internal Server Error',
-    error: process.env.NODE_ENV === 'development' ? err : undefined,
-  })
-})
-
-// Start Server
-async function startServer() {
-  await connectDB()
-  app.listen(PORT, () => {
-    console.log(`[DocuGen AI Backend] Server running on http://localhost:${PORT}`)
-  })
-}
-
-startServer()
->>>>>>> f1a86e4b3cf751f4a3f6257f62b562e54abbb2c6
