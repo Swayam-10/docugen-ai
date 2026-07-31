@@ -11,6 +11,7 @@ import DocumentsHistory from './pages/DocumentsHistory'
 import Settings from './pages/Settings'
 
 
+
 export default function App() {
   return (
     <Routes>
@@ -25,10 +26,7 @@ export default function App() {
           <Route path="preview" element={<PreviewDocument />} />
           <Route path="preview/:id" element={<PreviewDocument />} />
           <Route path="history" element={<DocumentsHistory />} />
-          {/* <Route path="templates" element={<Templates />} /> */}
-          {/* <Route path="chat" element={<AiChat />} /> */}
           <Route path="settings" element={<Settings />} />
-          {/* <Route path="help" element={<Help />} /> */}
         </Route>
       </Route>
 

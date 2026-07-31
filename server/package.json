@@ -1,40 +1,19 @@
 {
   "name": "docugen-ai-server",
   "version": "1.0.0",
-<<<<<<< HEAD
-  "description": "DocuGen AI Backend REST API Server",
-  "main": "server.js",
+  "description": "DocuGen AI Backend",
   "type": "module",
+  "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "start": "node server.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.10.1",
-    "multer": "^1.4.5-lts.1"
-=======
-  "description": "Backend for DocuGen AI - handles file uploads, AI document generation, and PDF export",
-  "type": "module",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "test:ai": "node test/testAI.js",
-    "test:pdf": "node test/testPdf.js"
-  },
-  "dependencies": {
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "mammoth": "^1.8.0",
-    "multer": "^2.0.1",
-    "pdf-parse": "^1.1.1",
-    "pdfkit": "^0.15.0"
->>>>>>> ef67a559d50a3c52a65cba0cc4bb1ecd8033105a
+    "mongoose": "^8.18.0"
   }
 }

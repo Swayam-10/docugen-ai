@@ -47,23 +47,36 @@ export default function GenerateDocument() {
   }, [searchParams])
 
   const readFile = (file) => {
-    setFileName(file.name)
+  setFileName(file.name)
+
+  const extension = file.name.toLowerCase().split('.').pop()
+
+  if (['txt', 'md', 'csv', 'json'].includes(extension)) {
     const reader = new FileReader()
+
     reader.onload = () => {
-      let raw = String(reader.result || '')
-      // Clean non-printable control characters
-      let cleaned = raw.replace(/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F-\x9F]/g, ' ').replace(/\s+/g, ' ').trim()
-      
-      if (cleaned.length < 30) {
-        cleaned = `Project documentation file content loaded from "${file.name}". Includes introduction, functional specifications, system requirements, architecture components, procedural workflows, and designated action items.`
-      }
+      const text = reader.result || ''
+
+      const cleaned = text
+        .replace(/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F-\x9F]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
 
       setRawText(cleaned)
-      const wordCount = cleaned.split(/\s+/).filter(Boolean).length
-      setFileNote(`File "${file.name}" loaded successfully (${wordCount} words extracted).`)
+
+      const words = cleaned.split(/\s+/).filter(Boolean).length
+
+      setFileNote(`Loaded ${words} words.`)
     }
+
     reader.readAsText(file)
+  } else {
+    setRawText('')
+    setFileNote(
+      `${file.name} uploaded successfully. PDF/DOCX extraction will be handled by the server.`
+    )
   }
+}
 
   const canProceedStep0 = rawText.trim().length > 0 || Boolean(fileName)
   const canGenerate = Boolean(docType) && canProceedStep0
@@ -190,7 +203,7 @@ export default function GenerateDocument() {
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept=".txt,.md,.csv,.json,.pdf,.docx"
+                      accept=".txt,.md,.csv,.json"
                       className="hidden"
                       onChange={(e) => e.target.files[0] && readFile(e.target.files[0])}
                     />

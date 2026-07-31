@@ -14,7 +14,6 @@ const navItems = [
   { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/app/generate', label: 'Generate Document', icon: FilePenLine },
   { to: '/app/history', label: 'Documents History', icon: History },
-  // { to: '/app/templates', label: 'Templates', icon: LayoutTemplate },
   { to: '/app/settings', label: 'Profile Settings', icon: Settings },
 ]
 
