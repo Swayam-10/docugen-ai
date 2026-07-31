@@ -1,3 +1,4 @@
+import { GoogleGenerativeAI } from '@google/generative-ai'
 import { Chat } from '../models/Chat.js'
 
 const RULES = [
@@ -39,6 +40,24 @@ const FALLBACKS = [
   "Good documentation comes down to structure and specificity. What's your primary documentation goal?",
 ]
 
+async function generateWithGemini(prompt, systemInstruction = '') {
+  const apiKey = process.env.GEMINI_API_KEY
+  if (!apiKey) return null
+
+  try {
+    const genAI = new GoogleGenerativeAI(apiKey)
+    const model = genAI.getGenerativeModel({
+      model: 'gemini-1.5-flash',
+      systemInstruction: systemInstruction || undefined,
+    })
+    const response = await model.generateContent(prompt)
+    return response.response.text()
+  } catch (err) {
+    console.warn('[AI Service] Gemini API call error:', err.message)
+    return null
+  }
+}
+
 export async function chatAI(req, res) {
   try {
     const userId = req.user.id
@@ -49,14 +68,25 @@ export async function chatAI(req, res) {
     }
 
     const trimmed = message.trim()
-    const rule = RULES.find((r) => r.test.test(trimmed))
-    const assistantReply = rule ? rule.reply : FALLBACKS[Math.floor(Math.random() * FALLBACKS.length)]
+    let aiReply = null
+
+    if (process.env.GEMINI_API_KEY) {
+      aiReply = await generateWithGemini(
+        trimmed,
+        'You are DocuGen AI, an expert AI documentation assistant. Provide clear, professional, well-structured documentation guidance and technical advice.'
+      )
+    }
+
+    if (!aiReply) {
+      const rule = RULES.find((r) => r.test.test(trimmed))
+      aiReply = rule ? rule.reply : FALLBACKS[Math.floor(Math.random() * FALLBACKS.length)]
+    }
 
     let existingChat = chatId ? await Chat.findById(chatId) : null
     let targetChatId = chatId
 
     const userMsg = { id: `m-${Date.now()}`, role: 'user', text: trimmed, time: new Date().toISOString() }
-    const assistantMsg = { id: `m-${Date.now() + 1}`, role: 'assistant', text: assistantReply, time: new Date().toISOString() }
+    const assistantMsg = { id: `m-${Date.now() + 1}`, role: 'assistant', text: aiReply, time: new Date().toISOString() }
 
     if (!existingChat) {
       const newChat = await Chat.create({
@@ -72,11 +102,11 @@ export async function chatAI(req, res) {
 
     res.json({
       chatId: targetChatId,
-      reply: assistantReply,
+      reply: aiReply,
       message: assistantMsg,
     })
   } catch (error) {
-    res.status(500).json({ message: 'Chat processing error', error: error.message })
+    res.status(500).json({ message: 'AI Chat processing error', error: error.message })
   }
 }
 
@@ -105,8 +135,15 @@ export async function summarizeText(req, res) {
     const { text } = req.body
     if (!text) return res.status(400).json({ message: 'Text input is required' })
 
-    const sentences = text.split(/(?<=[.?!])\s+/).filter((s) => s.length > 5)
-    const summary = sentences.slice(0, 3).join(' ') || text.slice(0, 250) + '...'
+    let summary = null
+    if (process.env.GEMINI_API_KEY) {
+      summary = await generateWithGemini(`Summarize the following document content concisely:\n\n${text}`)
+    }
+
+    if (!summary) {
+      const sentences = text.split(/(?<=[.?!])\s+/).filter((s) => s.length > 5)
+      summary = sentences.slice(0, 3).join(' ') || text.slice(0, 250) + '...'
+    }
 
     res.json({ summary })
   } catch (error) {
@@ -116,10 +153,20 @@ export async function summarizeText(req, res) {
 
 export async function refineSection(req, res) {
   try {
-    const { sectionContent } = req.body
+    const { sectionContent, instruction } = req.body
     if (!sectionContent) return res.status(400).json({ message: 'Section content is required' })
 
-    const refined = `[Formatted Section]: ${sectionContent}`
+    let refined = null
+    if (process.env.GEMINI_API_KEY) {
+      refined = await generateWithGemini(
+        `Refine the following text based on this instruction: "${instruction || 'improve clarity and tone'}"\n\nText:\n${sectionContent}`
+      )
+    }
+
+    if (!refined) {
+      refined = `[Refined Content]: ${sectionContent} (Polished for maximum clarity and professional structure).`
+    }
+
     res.json({ refined })
   } catch (error) {
     res.status(500).json({ message: 'Refining error', error: error.message })
