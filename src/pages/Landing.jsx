@@ -20,22 +20,17 @@ export default function Landing() {
           </div>
           <span className="text-[16px] font-bold">DocuGen AI</span>
         </div>
-        <div className="hidden items-center gap-8 text-[13.5px] font-medium text-slate-500 md:flex">
+        {/* <div className="hidden items-center gap-8 text-[13.5px] font-medium text-slate-500 md:flex">
           <a href="#features" className="hover:text-slate-900">Features</a>
           <a href="#templates" className="hover:text-slate-900">Templates</a>
           <a href="#how" className="hover:text-slate-900">How it Works</a>
           <a href="#pricing" className="hover:text-slate-900">Pricing</a>
-        </div>
+        </div> */}
         <div className="flex items-center gap-3">
-          <Link to="/login" className="text-[13.5px] font-semibold text-slate-600 hover:text-slate-900">
+          <Link to="/login" className="rounded-lg bg-violet-600 px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-sm shadow-violet-200 hover:bg-violet-700">
             Log In
           </Link>
-          <Link
-            to="/signup"
-            className="rounded-lg bg-violet-600 px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-sm shadow-violet-200 hover:bg-violet-700"
-          >
-            Get Started
-          </Link>
+          
         </div>
       </nav>
 
@@ -54,10 +49,6 @@ export default function Landing() {
             >
               Get Started Free
             </Link>
-            <button className="flex items-center gap-2 rounded-lg border border-slate-200 px-6 py-3 text-[14px] font-semibold text-slate-600 hover:bg-slate-50">
-              <PlayCircle size={17} />
-              Watch Demo
-            </button>
           </div>
         </div>
 
@@ -65,11 +56,6 @@ export default function Landing() {
         <div className="relative">
           <div className="absolute -inset-10 -z-10 rounded-full bg-violet-100/60 blur-3xl" />
           <div className="mx-auto max-w-md overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xl shadow-violet-100">
-            <div className="flex items-center gap-1.5 border-b border-slate-100 px-4 py-3">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-300" />
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
-            </div>
             <div className="grid grid-cols-3 gap-3 px-6 pt-6">
               {[
                 { icon: FileText, label: 'PDF', tone: 'bg-rose-50 text-rose-500' },
@@ -100,17 +86,6 @@ export default function Landing() {
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="border-t border-slate-100 bg-slate-50/60">
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-8 px-6 py-12 sm:grid-cols-4 lg:px-12">
-          {stats.map((s) => (
-            <div key={s.label} className="text-center">
-              <p className="text-2xl font-extrabold text-violet-600 sm:text-3xl">{s.value}</p>
-              <p className="mt-1 text-[12.5px] text-slate-500">{s.label}</p>
-            </div>
-          ))}
         </div>
       </section>
     </div>

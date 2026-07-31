@@ -14,10 +14,8 @@ const navItems = [
   { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/app/generate', label: 'Generate Document', icon: FilePenLine },
   { to: '/app/history', label: 'Documents History', icon: History },
-  { to: '/app/templates', label: 'Templates', icon: LayoutTemplate },
-  { to: '/app/chat', label: 'AI Chat (Beta)', icon: MessageSquareText },
-  { to: '/app/settings', label: 'Settings', icon: Settings },
-  { to: '/app/help', label: 'Help & Support', icon: HelpCircle },
+  // { to: '/app/templates', label: 'Templates', icon: LayoutTemplate },
+  { to: '/app/settings', label: 'Profile Settings', icon: Settings },
 ]
 
 export default function Sidebar() {
@@ -42,8 +40,8 @@ export default function Sidebar() {
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition-colors ${
                 isActive
-                  ? 'bg-violet-600 text-white shadow-sm shadow-violet-200'
-                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+                  ? 'bg-violet-900 text-white shadow-sm shadow-violet-200'
+                  : 'text-slate-900 hover:bg-slate-50 hover:text-slate-800'
               }`
             }
           >
