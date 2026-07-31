@@ -30,7 +30,7 @@ export default function App() {
           <Route path="templates" element={<Templates />} />
           <Route path="chat" element={<AiChat />} />
           <Route path="settings" element={<Settings />} />
-          <Route path="help" element={<Help />} />
+          {/* <Route path="help" element={<Help />} /> */}
         </Route>
       </Route>
 

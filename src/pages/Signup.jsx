@@ -53,7 +53,7 @@ export default function Signup() {
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Jane Doe"
+              placeholder="sachin sharma"
               className="w-full text-[13.5px] outline-none placeholder:text-slate-400"
             />
           </div>
@@ -65,7 +65,7 @@ export default function Signup() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder="abc@gmail.com"
               className="w-full text-[13.5px] outline-none placeholder:text-slate-400"
             />
           </div>

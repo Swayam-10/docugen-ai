@@ -47,10 +47,6 @@ export default function Topbar({ crumbs = [] }) {
         ))}
       </div>
       <div className="flex items-center gap-4">
-        <button className="relative rounded-full p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-600">
-          <Bell size={18} />
-          <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-rose-500" />
-        </button>
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setOpen((o) => !o)}

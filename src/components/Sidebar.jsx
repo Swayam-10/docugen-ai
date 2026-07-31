@@ -15,9 +15,8 @@ const navItems = [
   { to: '/app/generate', label: 'Generate Document', icon: FilePenLine },
   { to: '/app/history', label: 'Documents History', icon: History },
   { to: '/app/templates', label: 'Templates', icon: LayoutTemplate },
-  { to: '/app/chat', label: 'AI Chat (Beta)', icon: MessageSquareText },
-  { to: '/app/settings', label: 'Settings', icon: Settings },
-  { to: '/app/help', label: 'Help & Support', icon: HelpCircle },
+  { to: '/app/chat', label: 'AI Chat', icon: MessageSquareText },
+  { to: '/app/settings', label: 'Profile Settings', icon: Settings },
 ]
 
 export default function Sidebar() {
