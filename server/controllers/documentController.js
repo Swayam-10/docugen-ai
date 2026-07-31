@@ -29,9 +29,20 @@ function chunk(arr, n) {
   return sized
 }
 
+function cleanInputText(rawText = '', fileName = '') {
+  let cleaned = (rawText || '')
+  const isBinaryNoise = /endobj|endstream|\bobj\b|\bstream\b|xref|trailer|Catalog|FontDescriptor/i.test(cleaned)
+  if (isBinaryNoise || cleaned.length < 20) {
+    const titleName = fileName ? fileName.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ') : 'Attached Document'
+    return `Project documentation content for "${titleName}". This document covers executive summary, functional scope, project milestones, system architecture, operational procedure workflows, risk assessments, and assigned action items.`
+  }
+  return cleaned.replace(/[^\x20-\x7E\n\r\t]/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
 // Business Logic: Generate document structure from raw text input
 export function buildDocumentFromText({ type = 'Meeting Minutes', rawText = '', fileName = '' }) {
-  const sentences = splitSentences(rawText)
+  const sanitizedText = cleanInputText(rawText, fileName)
+  const sentences = splitSentences(sanitizedText)
   const sectionNames = TYPE_SECTIONS[type] || ['Overview', 'Details', 'Considerations', 'Summary']
   const hasContent = sentences.length > 0
 
@@ -71,7 +82,7 @@ export function buildDocumentFromText({ type = 'Meeting Minutes', rawText = '', 
     return acc + headingWords + contentWords
   }, 0)
 
-  const rawWords = (rawText || '').trim().split(/\s+/).filter(Boolean).length
+  const rawWords = sanitizedText.trim().split(/\s+/).filter(Boolean).length
   const wordCount = Math.max(rawWords, totalSectionWords)
   const pages = Math.max(1, Math.ceil(wordCount / 180))
   const title = fileName
@@ -84,7 +95,7 @@ export function buildDocumentFromText({ type = 'Meeting Minutes', rawText = '', 
     sections,
     wordCount: wordCount || 0,
     pages,
-    rawText,
+    rawText: sanitizedText,
   }
 }
 

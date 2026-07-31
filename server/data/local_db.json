@@ -53,9 +53,116 @@
       "role": "user",
       "createdAt": "2026-07-31T13:48:59.351Z",
       "updatedAt": "2026-07-31T13:48:59.351Z"
+    },
+    {
+      "_id": "usr_1785512596876_9x8z5d",
+      "name": "sachin",
+      "email": "abc@gmail.com",
+      "password": "$2b$10$7z4vzv0m/.MC7WA/Hs9vF.yfmQtdR8nZZELFQWDLzkLH3iOLYFMmm",
+      "role": "user",
+      "createdAt": "2026-07-31T15:43:16.876Z",
+      "updatedAt": "2026-07-31T15:43:16.876Z"
+    },
+    {
+      "_id": "usr_1785512705263_k02kwr",
+      "name": "sachin",
+      "email": "aa@gmail.com",
+      "password": "$2b$10$InWff0mtlHvRjvt3qHampe1KplCOtl41R/6enI9tEAfHu9Nvc.XxG",
+      "role": "user",
+      "createdAt": "2026-07-31T15:45:05.263Z",
+      "updatedAt": "2026-07-31T15:45:05.263Z"
+    },
+    {
+      "_id": "usr_1785514000823_8lpjv9",
+      "name": "sachin",
+      "email": "aaa@gmail.com",
+      "password": "$2b$10$v/WrgKdZZbXquHzcygVbPOXfyQ0DWtpr5xwq4wcHxu4Vvp1wSPiKm",
+      "role": "user",
+      "createdAt": "2026-07-31T16:06:40.823Z",
+      "updatedAt": "2026-07-31T16:06:40.823Z"
     }
   ],
-  "documents": [],
+  "documents": [
+    {
+      "_id": "doc_1785514815133_zpm52n",
+      "userId": "usr_1785514000823_8lpjv9",
+      "title": "Vishnupriya M_Resume",
+      "type": "Project Report",
+      "sections": [
+        {
+          "heading": "Executive Summary",
+          "list": false,
+          "content": "Project documentation content for \"Vishnupriya M Resume\"."
+        },
+        {
+          "heading": "Progress Overview",
+          "list": false,
+          "content": "This document covers executive summary, functional scope, project milestones, system architecture, operational procedure workflows, risk assessments, and assigned action items."
+        },
+        {
+          "heading": "Challenges & Risks",
+          "list": false,
+          "content": "No content mapped to \"Challenges & Risks\" — add more detail to your input for a fuller section."
+        },
+        {
+          "heading": "Next Steps",
+          "list": false,
+          "content": "No content mapped to \"Next Steps\" — add more detail to your input for a fuller section."
+        }
+      ],
+      "wordCount": 71,
+      "pages": 1,
+      "rawText": "Project documentation content for \"Vishnupriya M Resume\". This document covers executive summary, functional scope, project milestones, system architecture, operational procedure workflows, risk assessments, and assigned action items.",
+      "createdAt": "2026-07-31T16:20:15.133Z",
+      "updatedAt": "2026-07-31T16:20:15.133Z"
+    },
+    {
+      "_id": "seed-1",
+      "userId": "seed-user",
+      "title": "Project Requirements Specification",
+      "type": "SRS",
+      "wordCount": 1286,
+      "pages": 6,
+      "sections": [
+        {
+          "heading": "1. Introduction",
+          "list": false,
+          "content": "This document provides a detailed description of the requirements for the AI Automation Platform."
+        },
+        {
+          "heading": "2. Project Overview",
+          "list": false,
+          "content": "The purpose of this project is to develop an AI-powered platform that automates document generation."
+        }
+      ],
+      "rawText": "",
+      "createdAt": "2024-05-26T05:00:00.000Z",
+      "updatedAt": "2024-05-26T05:00:00.000Z"
+    },
+    {
+      "_id": "seed-2",
+      "userId": "seed-user",
+      "title": "AI Automation Project Report",
+      "type": "Project Report",
+      "wordCount": 940,
+      "pages": 4,
+      "sections": [
+        {
+          "heading": "Executive Summary",
+          "list": false,
+          "content": "The AI automation initiative is on track, with core generation and export flows now functional."
+        },
+        {
+          "heading": "Progress Overview",
+          "list": false,
+          "content": "Upload, generation, preview, and history flows are complete."
+        }
+      ],
+      "rawText": "",
+      "createdAt": "2024-05-26T03:45:00.000Z",
+      "updatedAt": "2024-05-26T03:45:00.000Z"
+    }
+  ],
   "chats": [
     {
       "_id": "chat_1785505847865_25o0dw",
