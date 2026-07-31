@@ -1,24 +1,9 @@
-import { createContext, useContext, useState, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { api, setToken, getToken } from '../lib/api'
 
 const AuthContext = createContext(null)
-const USERS_KEY = 'docugen_users_v1'
 const SESSION_KEY = 'docugen_session_v1'
 
-function loadUsers() {
-  try {
-    return JSON.parse(localStorage.getItem(USERS_KEY)) || []
-  } catch {
-    return []
-  }
-}
-
-function saveUsers(users) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users))
-}
-
-// NOTE: this is a demo-only, client-side auth flow. Passwords are stored
-// in localStorage on the user's own device — fine for a local prototype,
-// not a pattern to ship to a real backend-less production app.
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
@@ -27,49 +12,87 @@ export function AuthProvider({ children }) {
       return null
     }
   })
+  const [loading, setLoading] = useState(true)
 
-  const signup = useCallback(({ name, email, password }) => {
-    const users = loadUsers()
-    if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
-      return { ok: false, error: 'An account with this email already exists.' }
+  // Verify JWT session on initial load
+  useEffect(() => {
+    async function checkAuth() {
+      const token = getToken()
+      if (!token) {
+        setLoading(false)
+        return
+      }
+
+      try {
+        const data = await api.get('/auth/me')
+        if (data.user) {
+          setUser(data.user)
+          localStorage.setItem(SESSION_KEY, JSON.stringify(data.user))
+        }
+      } catch (err) {
+        console.warn('Session verification failed, resetting token')
+        setToken(null)
+        localStorage.removeItem(SESSION_KEY)
+        setUser(null)
+      } finally {
+        setLoading(false)
+      }
     }
-    const newUser = { id: `user-${Date.now()}`, name, email, password }
-    saveUsers([...users, newUser])
-    const session = { id: newUser.id, name: newUser.name, email: newUser.email }
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session))
-    setUser(session)
-    return { ok: true }
+
+    checkAuth()
   }, [])
 
-  const login = useCallback(({ email, password }) => {
-    const users = loadUsers()
-    const found = users.find((u) => u.email.toLowerCase() === email.toLowerCase())
-    if (!found || found.password !== password) {
-      return { ok: false, error: 'Invalid email or password.' }
+  const signup = useCallback(async ({ name, email, password }) => {
+    try {
+      const data = await api.post('/auth/signup', { name, email, password })
+      if (data.token) setToken(data.token)
+      if (data.user) {
+        setUser(data.user)
+        localStorage.setItem(SESSION_KEY, JSON.stringify(data.user))
+      }
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err.message || 'Signup failed' }
     }
-    const session = { id: found.id, name: found.name, email: found.email }
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session))
-    setUser(session)
-    return { ok: true }
+  }, [])
+
+  const login = useCallback(async ({ email, password }) => {
+    try {
+      const data = await api.post('/auth/login', { email, password })
+      if (data.token) setToken(data.token)
+      if (data.user) {
+        setUser(data.user)
+        localStorage.setItem(SESSION_KEY, JSON.stringify(data.user))
+      }
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err.message || 'Login failed' }
+    }
   }, [])
 
   const logout = useCallback(() => {
+    setToken(null)
     localStorage.removeItem(SESSION_KEY)
     setUser(null)
   }, [])
 
-  const updateProfile = useCallback((patch) => {
-    setUser((prev) => {
-      const next = { ...prev, ...patch }
-      localStorage.setItem(SESSION_KEY, JSON.stringify(next))
-      const users = loadUsers().map((u) => (u.id === next.id ? { ...u, ...patch } : u))
-      saveUsers(users)
-      return next
-    })
+  const updateProfile = useCallback(async (patch) => {
+    try {
+      const data = await api.put('/auth/profile', patch)
+      if (data.user) {
+        setUser((prev) => {
+          const next = { ...prev, ...data.user }
+          localStorage.setItem(SESSION_KEY, JSON.stringify(next))
+          return next
+        })
+      }
+    } catch (err) {
+      console.error('Failed to update profile:', err.message)
+    }
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, signup, login, logout, updateProfile }}>
+    <AuthContext.Provider value={{ user, loading, signup, login, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   )

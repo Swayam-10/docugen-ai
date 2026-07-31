@@ -1,27 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { Plus, Send, ThumbsUp, ThumbsDown, Copy, Bot, Trash2 } from 'lucide-react'
 import Topbar from '../components/Topbar'
 import { getAssistantReply } from '../lib/assistant'
-
-const STORAGE_KEY = 'docugen_chats_v1'
+import { api } from '../lib/api'
 
 const SUGGESTIONS = [
   'Explain how to write a project report',
   'Give me a template for meeting minutes',
   'What are best practices for technical documentation?',
 ]
-
-function loadChats() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []
-  } catch {
-    return []
-  }
-}
-
-function saveChats(chats) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(chats))
-}
 
 function timeLabel(iso) {
   const d = new Date(iso)
@@ -34,72 +21,95 @@ function timeLabel(iso) {
 }
 
 export default function AiChat() {
-  const [chats, setChats] = useState(loadChats)
-  const [activeId, setActiveId] = useState(chats[0]?.id || null)
+  const [chats, setChats] = useState([])
+  const [activeId, setActiveId] = useState(null)
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
   const scrollRef = useRef(null)
 
-  useEffect(() => { saveChats(chats) }, [chats])
+  const fetchChats = useCallback(async () => {
+    try {
+      const data = await api.get('/ai/chats')
+      if (Array.isArray(data)) {
+        const formatted = data.map((c) => ({ ...c, id: c._id || c.id }))
+        setChats(formatted)
+        if (formatted.length > 0 && !activeId) {
+          setActiveId(formatted[0].id)
+        }
+      }
+    } catch (err) {
+      console.warn('Could not fetch backend chats:', err.message)
+    }
+  }, [activeId])
+
+  useEffect(() => {
+    fetchChats()
+  }, [fetchChats])
+
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
   }, [activeId, typing, chats])
 
-  const activeChat = chats.find((c) => c.id === activeId)
+  const activeChat = chats.find((c) => c.id === activeId || c._id === activeId)
 
-  const createChat = (firstMessage) => {
-    const id = `chat-${Date.now()}`
-    const chat = {
-      id,
-      title: firstMessage ? firstMessage.slice(0, 40) : 'New Chat',
-      updatedAt: new Date().toISOString(),
-      messages: [],
-    }
-    setChats((prev) => [chat, ...prev])
-    setActiveId(id)
-    return id
-  }
-
-  const sendMessage = (text) => {
+  const sendMessage = async (text) => {
     const trimmed = text.trim()
     if (!trimmed) return
 
-    let id = activeId
-    if (!id || !chats.find((c) => c.id === id)) {
-      id = createChat(trimmed)
-    }
-
     const userMsg = { id: `m-${Date.now()}`, role: 'user', text: trimmed, time: new Date().toISOString() }
-    setChats((prev) =>
-      prev.map((c) =>
-        c.id === id
-          ? { ...c, messages: [...c.messages, userMsg], updatedAt: userMsg.time, title: c.messages.length === 0 ? trimmed.slice(0, 40) : c.title }
-          : c
-      )
-    )
+
+    let currentChatId = activeId
+    setChats((prev) => {
+      const exists = prev.find((c) => c.id === currentChatId || c._id === currentChatId)
+      if (exists) {
+        return prev.map((c) =>
+          c.id === currentChatId || c._id === currentChatId
+            ? { ...c, messages: [...(c.messages || []), userMsg], updatedAt: userMsg.time }
+            : c
+        )
+      } else {
+        const tempId = `temp-${Date.now()}`
+        currentChatId = tempId
+        setActiveId(tempId)
+        return [{ id: tempId, title: trimmed.slice(0, 40), updatedAt: userMsg.time, messages: [userMsg] }, ...prev]
+      }
+    })
+
     setInput('')
     setTyping(true)
 
-    setTimeout(() => {
-      const reply = { id: `m-${Date.now() + 1}`, role: 'assistant', text: getAssistantReply(trimmed), time: new Date().toISOString() }
-      setChats((prev) => prev.map((c) => (c.id === id ? { ...c, messages: [...c.messages, reply], updatedAt: reply.time } : c)))
+    try {
+      const res = await api.post('/ai/chat', { message: trimmed, chatId: activeId && !activeId.startsWith('temp') ? activeId : undefined })
       setTyping(false)
-    }, 700)
+      if (res.chatId) setActiveId(res.chatId)
+      fetchChats()
+    } catch (err) {
+      setTyping(false)
+      const replyMsg = { id: `m-${Date.now() + 1}`, role: 'assistant', text: getAssistantReply(trimmed), time: new Date().toISOString() }
+      setChats((prev) =>
+        prev.map((c) => (c.id === currentChatId ? { ...c, messages: [...c.messages, replyMsg], updatedAt: replyMsg.time } : c))
+      )
+    }
   }
 
-  const clearAll = () => {
-    setChats([])
-    setActiveId(null)
-    saveChats([])
+  const clearAll = async () => {
+    try {
+      await api.delete('/ai/chats')
+      setChats([])
+      setActiveId(null)
+    } catch (err) {
+      setChats([])
+      setActiveId(null)
+    }
   }
 
   return (
     <>
-      <Topbar crumbs={[{ label: 'Dashboard', to: '/app' }, { label: 'AI Chat (Beta)' }]} />
+      <Topbar crumbs={[{ label: 'Dashboard', to: '/app' }, { label: 'AI Chat' }]} />
       <div className="flex-1 px-6 py-6 lg:px-8">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-slate-900">AI Chat (Beta)</h1>
-          <p className="mt-1 text-sm text-slate-500">Ask questions, get help, and generate content with AI.</p>
+          <h1 className="text-2xl font-bold text-slate-900">AI Chat Assistant</h1>
+          <p className="mt-1 text-sm text-slate-500">Ask questions, get recommendations, and generate content with AI.</p>
         </div>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[260px_1fr]">
@@ -113,20 +123,23 @@ export default function AiChat() {
             </button>
             <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Recent Chats</p>
             <div className="flex-1 space-y-1 overflow-y-auto">
-              {chats.length === 0 && <p className="px-1 text-[12.5px] text-slate-400">No chats yet — say hello!</p>}
+              {chats.length === 0 && <p className="px-1 text-[12.5px] text-slate-400">No chats yet — start a conversation!</p>}
               {chats
                 .slice()
                 .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
-                .map((c) => (
-                  <button
-                    key={c.id}
-                    onClick={() => setActiveId(c.id)}
-                    className={`w-full rounded-lg px-3 py-2 text-left ${activeId === c.id ? 'bg-violet-50' : 'hover:bg-slate-50'}`}
-                  >
-                    <p className={`truncate text-[13px] font-medium ${activeId === c.id ? 'text-violet-700' : 'text-slate-700'}`}>{c.title}</p>
-                    <p className="text-[11px] text-slate-400">{timeLabel(c.updatedAt)}</p>
-                  </button>
-                ))}
+                .map((c) => {
+                  const cId = c.id || c._id
+                  return (
+                    <button
+                      key={cId}
+                      onClick={() => setActiveId(cId)}
+                      className={`w-full rounded-lg px-3 py-2 text-left ${activeId === cId ? 'bg-violet-50' : 'hover:bg-slate-50'}`}
+                    >
+                      <p className={`truncate text-[13px] font-medium ${activeId === cId ? 'text-violet-700' : 'text-slate-700'}`}>{c.title}</p>
+                      <p className="text-[11px] text-slate-400">{timeLabel(c.updatedAt)}</p>
+                    </button>
+                  )
+                })}
             </div>
             {chats.length > 0 && (
               <button
@@ -141,14 +154,14 @@ export default function AiChat() {
           {/* Chat panel */}
           <div className="flex h-[560px] flex-col rounded-2xl border border-slate-100 bg-white shadow-sm">
             <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-6">
-              {!activeChat || activeChat.messages.length === 0 ? (
+              {!activeChat || !activeChat.messages || activeChat.messages.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center">
                   <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-600 text-white">
                     <Bot size={26} />
                   </div>
                   <p className="text-[16px] font-bold text-slate-900">Hello! How can I help you today?</p>
                   <p className="mt-1 max-w-sm text-[13px] text-slate-400">
-                    Ask me anything about documentation, templates, writing best practices, and more.
+                    Ask me anything about documentation, SRS, SOPs, templates, and best practices.
                   </p>
                   <div className="mt-6 flex w-full max-w-md flex-col gap-2">
                     {SUGGESTIONS.map((s) => (
@@ -164,8 +177,8 @@ export default function AiChat() {
                 </div>
               ) : (
                 <div className="space-y-5">
-                  {activeChat.messages.map((m) => (
-                    <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  {activeChat.messages.map((m, i) => (
+                    <div key={m.id || i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                       <div className={`max-w-[75%] ${m.role === 'user' ? '' : 'flex gap-2.5'}`}>
                         {m.role === 'assistant' && (
                           <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-600 text-white">

@@ -1,0 +1,145 @@
+{
+  "users": [
+    {
+      "_id": "usr_1785487951721_s5p3nn",
+      "name": "Member2 Test",
+      "email": "test@docugen.ai",
+      "password": "$2b$10$ir8hyPw0os7BFc5DKNauQeh4ArR140BAOGVDn2Zjm4PNLqUDwngLG",
+      "role": "user",
+      "createdAt": "2026-07-31T08:52:31.721Z",
+      "updatedAt": "2026-07-31T08:52:31.721Z"
+    },
+    {
+      "_id": "usr_1785488047467_uu4uv3",
+      "name": "hane",
+      "email": "hemur5924@gmail.com",
+      "password": "$2b$10$4K9fBYLA93XlvEHe0nthhuH1YwflcrSMAFiopj.mIS.MKVH1RWdwa",
+      "role": "user",
+      "createdAt": "2026-07-31T08:54:07.467Z",
+      "updatedAt": "2026-07-31T08:54:07.467Z"
+    },
+    {
+      "_id": "usr_1785488585614_y8oe18",
+      "name": "Alex Johnson",
+      "email": "alex@example.com",
+      "password": "$2b$10$CJ46hE3NwMxLRmS1DvDXhe8CCF4WSIZgkQcRRgKjVd4x4S9cHMPnu",
+      "role": "user",
+      "createdAt": "2026-07-31T09:03:05.614Z",
+      "updatedAt": "2026-07-31T09:03:05.614Z"
+    },
+    {
+      "_id": "usr_1785488759770_cdugox",
+      "name": "jane",
+      "email": "you@gmail.com",
+      "password": "$2b$10$PAtOhsHQn4LPVB.8dG/DtOHOrMuuCLZKEYqGDy.Dd9Ccz2ZsoNPJK",
+      "role": "user",
+      "createdAt": "2026-07-31T09:05:59.770Z",
+      "updatedAt": "2026-07-31T09:05:59.770Z"
+    },
+    {
+      "_id": "usr_1785488887056_k6mm5t",
+      "name": "jane",
+      "email": "ex@gmail.com",
+      "password": "$2b$10$16UPiq5eGjlXsYBqxmVpeuXPVP80rZLAu1bpye0Mz.iuivvZnG1u.",
+      "role": "user",
+      "createdAt": "2026-07-31T09:08:07.056Z",
+      "updatedAt": "2026-07-31T09:08:07.056Z"
+    },
+    {
+      "_id": "usr_1785505739351_8alpaf",
+      "name": "jone",
+      "email": "11@gmail.com",
+      "password": "$2b$10$fYBczyblAA5o1ikxVMY9Q.pmneEcB67H7lhfwWr6C5vOYWjonTTlq",
+      "role": "user",
+      "createdAt": "2026-07-31T13:48:59.351Z",
+      "updatedAt": "2026-07-31T13:48:59.351Z"
+    }
+  ],
+  "documents": [],
+  "chats": [
+    {
+      "_id": "chat_1785505847865_25o0dw",
+      "userId": "usr_1785505739351_8alpaf",
+      "title": "Explain how to write a project report",
+      "messages": [
+        {
+          "id": "m-1785505847865",
+          "role": "user",
+          "text": "Explain how to write a project report",
+          "time": "2026-07-31T13:50:47.865Z"
+        },
+        {
+          "id": "m-1785505847866",
+          "role": "assistant",
+          "text": "A good project report usually covers: an Executive Summary, Progress Overview against milestones, Challenges & Risks, and clear Next Steps. Keep each section tight — a reader should understand project health in under two minutes.",
+          "time": "2026-07-31T13:50:47.865Z"
+        }
+      ],
+      "createdAt": "2026-07-31T13:50:47.865Z",
+      "updatedAt": "2026-07-31T13:50:47.865Z"
+    },
+    {
+      "_id": "chat_1785505513839_hyilzk",
+      "userId": "guest-user",
+      "title": "Explain how to write a project report",
+      "messages": [
+        {
+          "id": "m-1785505513839",
+          "role": "user",
+          "text": "Explain how to write a project report",
+          "time": "2026-07-31T13:45:13.839Z"
+        },
+        {
+          "id": "m-1785505513840",
+          "role": "assistant",
+          "text": "A good project report usually covers: an Executive Summary, Progress Overview against milestones, Challenges & Risks, and clear Next Steps. Keep each section tight — a reader should understand project health in under two minutes.",
+          "time": "2026-07-31T13:45:13.839Z"
+        }
+      ],
+      "createdAt": "2026-07-31T13:45:13.839Z",
+      "updatedAt": "2026-07-31T13:45:13.839Z"
+    },
+    {
+      "_id": "chat_1785489137028_q06xqv",
+      "userId": "usr_1785488759770_cdugox",
+      "title": "Explain how to write a project report",
+      "messages": [
+        {
+          "id": "m-1785489137028",
+          "role": "user",
+          "text": "Explain how to write a project report",
+          "time": "2026-07-31T09:12:17.028Z"
+        },
+        {
+          "id": "m-1785489137029",
+          "role": "assistant",
+          "text": "A good project report usually covers: an Executive Summary, Progress Overview against milestones, Challenges & Risks, and clear Next Steps. Keep each section tight — a reader should understand project health in under two minutes.",
+          "time": "2026-07-31T09:12:17.028Z"
+        }
+      ],
+      "createdAt": "2026-07-31T09:12:17.028Z",
+      "updatedAt": "2026-07-31T09:12:17.028Z"
+    },
+    {
+      "_id": "chat_1785487951756_oe4n9s",
+      "userId": "guest-user",
+      "title": "Explain how to write a project report",
+      "messages": [
+        {
+          "id": "m-1785487951756",
+          "role": "user",
+          "text": "Explain how to write a project report",
+          "time": "2026-07-31T08:52:31.756Z"
+        },
+        {
+          "id": "m-1785487951757",
+          "role": "assistant",
+          "text": "A good project report usually covers: an Executive Summary, Progress Overview against milestones, Challenges & Risks, and clear Next Steps. Keep each section tight — a reader should understand project health in under two minutes.",
+          "time": "2026-07-31T08:52:31.756Z"
+        }
+      ],
+      "createdAt": "2026-07-31T08:52:31.756Z",
+      "updatedAt": "2026-07-31T08:52:31.756Z"
+    }
+  ]
+}

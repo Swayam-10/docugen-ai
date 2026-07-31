@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Sparkles, Mail, Lock, Eye, EyeOff } from 'lucide-react'
+import { Sparkles, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 export default function Login() {
@@ -11,20 +11,29 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [showPw, setShowPw] = useState(false)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
     if (!email || !password) {
       setError('Enter your email and password.')
       return
     }
-    const res = login({ email, password })
-    if (!res.ok) {
-      setError(res.error)
-      return
+
+    setSubmitting(true)
+    try {
+      const res = await login({ email, password })
+      if (!res || !res.ok) {
+        setError(res?.error || 'Invalid email or password.')
+        setSubmitting(false)
+        return
+      }
+      navigate(location.state?.from || '/app', { replace: true })
+    } catch (err) {
+      setError(err.message || 'Login failed.')
+      setSubmitting(false)
     }
-    navigate(location.state?.from || '/app', { replace: true })
   }
 
   return (
@@ -61,7 +70,7 @@ export default function Login() {
             <input
               type={showPw ? 'text' : 'password'}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => setShowPw((s) => !s)}
               placeholder="••••••••"
               className="w-full text-[13.5px] outline-none placeholder:text-slate-400"
             />
@@ -72,9 +81,10 @@ export default function Login() {
 
           <button
             type="submit"
-            className="mt-4 w-full rounded-lg bg-violet-600 py-2.5 text-[13.5px] font-semibold text-white shadow-sm shadow-violet-200 hover:bg-violet-700"
+            disabled={submitting}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 py-2.5 text-[13.5px] font-semibold text-white shadow-sm shadow-violet-200 hover:bg-violet-700 disabled:opacity-70"
           >
-            Log In
+            {submitting ? <Loader2 size={16} className="animate-spin" /> : 'Log In'}
           </button>
         </form>
 

@@ -67,8 +67,16 @@ export function generateDocument({ type, rawText, fileName }) {
     }))
   }
 
-  const wordCount = (rawText || '').trim().split(/\s+/).filter(Boolean).length
-  const pages = Math.max(1, Math.ceil(wordCount / 275))
+  const totalSectionWords = sections.reduce((acc, sec) => {
+    const headingWords = (sec.heading || '').trim().split(/\s+/).filter(Boolean).length
+    const contentText = Array.isArray(sec.content) ? sec.content.join(' ') : (sec.content || '')
+    const contentWords = contentText.trim().split(/\s+/).filter(Boolean).length
+    return acc + headingWords + contentWords
+  }, 0)
+
+  const rawWords = (rawText || '').trim().split(/\s+/).filter(Boolean).length
+  const wordCount = Math.max(rawWords, totalSectionWords)
+  const pages = Math.max(1, Math.ceil(wordCount / 180))
   const title = fileName
     ? fileName.replace(/\.[^/.]+$/, '')
     : `${type} - ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`

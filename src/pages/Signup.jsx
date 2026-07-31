@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Sparkles, User, Mail, Lock, Eye, EyeOff } from 'lucide-react'
+import { Sparkles, User, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 export default function Signup() {
@@ -11,8 +11,9 @@ export default function Signup() {
   const [password, setPassword] = useState('')
   const [showPw, setShowPw] = useState(false)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
     if (!name || !email || !password) {
@@ -23,12 +24,20 @@ export default function Signup() {
       setError('Password must be at least 6 characters.')
       return
     }
-    const res = signup({ name, email, password })
-    if (!res.ok) {
-      setError(res.error)
-      return
+
+    setSubmitting(true)
+    try {
+      const res = await signup({ name, email, password })
+      if (!res || !res.ok) {
+        setError(res?.error || 'Account creation failed.')
+        setSubmitting(false)
+        return
+      }
+      navigate('/app', { replace: true })
+    } catch (err) {
+      setError(err.message || 'Account creation failed.')
+      setSubmitting(false)
     }
-    navigate('/app', { replace: true })
   }
 
   return (
@@ -87,9 +96,10 @@ export default function Signup() {
 
           <button
             type="submit"
-            className="mt-4 w-full rounded-lg bg-violet-600 py-2.5 text-[13.5px] font-semibold text-white shadow-sm shadow-violet-200 hover:bg-violet-700"
+            disabled={submitting}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 py-2.5 text-[13.5px] font-semibold text-white shadow-sm shadow-violet-200 hover:bg-violet-700 disabled:opacity-70"
           >
-            Create Account
+            {submitting ? <Loader2 size={16} className="animate-spin" /> : 'Create Account'}
           </button>
         </form>
 

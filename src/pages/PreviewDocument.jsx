@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { Sparkles, Download, ChevronDown, FileText, FileType } from 'lucide-react'
+import { Sparkles, Download, ChevronDown, FileText, FileType, Loader2 } from 'lucide-react'
 import Topbar from '../components/Topbar'
 import { useDocuments } from '../context/DocumentsContext'
 import { downloadAsPdf, downloadAsTxt } from '../lib/exportDoc'
@@ -9,17 +9,33 @@ function formatDate(iso) {
   try {
     return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
   } catch {
-    return iso
+    return iso || 'N/A'
   }
 }
 
 export default function PreviewDocument() {
   const { id } = useParams()
-  const { documents, updateDocument } = useDocuments()
+  const { documents, updateDocument, fetchDocuments, loading } = useDocuments()
   const [menuOpen, setMenuOpen] = useState(false)
   const [editing, setEditing] = useState(false)
 
-  const doc = documents.find((d) => d.id === id) || documents[0]
+  useEffect(() => {
+    fetchDocuments()
+  }, [fetchDocuments])
+
+  const doc = (documents || []).find((d) => d.id === id || d._id === id) || documents[0]
+
+  if (loading && !doc) {
+    return (
+      <>
+        <Topbar crumbs={[{ label: 'Dashboard', to: '/app' }, { label: 'Preview Document' }]} />
+        <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
+          <Loader2 size={24} className="animate-spin text-violet-600 mb-2" />
+          <p className="text-[13px] text-slate-500">Loading document...</p>
+        </div>
+      </>
+    )
+  }
 
   if (!doc) {
     return (
@@ -40,13 +56,15 @@ export default function PreviewDocument() {
     { label: 'Document Name', value: doc.title },
     { label: 'Document Type', value: doc.type },
     { label: 'Created At', value: formatDate(doc.createdAt) },
-    { label: 'Word Count', value: doc.wordCount },
-    { label: 'Pages', value: doc.pages },
+    { label: 'Word Count', value: doc.wordCount || 0 },
+    { label: 'Pages', value: doc.pages || 1 },
   ]
 
+  const docId = doc.id || doc._id
+
   const handleSectionEdit = (index, value) => {
-    const sections = doc.sections.map((s, i) => (i === index ? { ...s, content: value } : s))
-    updateDocument(doc.id, { sections })
+    const sections = (doc.sections || []).map((s, i) => (i === index ? { ...s, content: value } : s))
+    updateDocument(docId, { sections })
   }
 
   return (
@@ -112,16 +130,16 @@ export default function PreviewDocument() {
             <div className="min-h-[520px] px-8 py-8">
               <h2 className="mb-6 text-xl font-bold text-slate-900">{doc.title}</h2>
 
-              {doc.sections.map((sec, i) => (
-                <div key={sec.heading} className="mb-6">
+              {(doc.sections || []).map((sec, i) => (
+                <div key={sec.heading || i} className="mb-6">
                   <h3 className="mb-2 text-[15px] font-bold text-slate-800">{sec.heading}</h3>
                   {sec.list ? (
                     <ul className="list-disc space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-slate-500">
-                      {sec.content.map((item, j) => <li key={j}>{item}</li>)}
+                      {Array.isArray(sec.content) && sec.content.map((item, j) => <li key={j}>{item}</li>)}
                     </ul>
                   ) : editing ? (
                     <textarea
-                      value={sec.content}
+                      value={sec.content || ''}
                       onChange={(e) => handleSectionEdit(i, e.target.value)}
                       className="min-h-[90px] w-full resize-y rounded-lg border border-violet-200 bg-violet-50/40 p-3 text-[13.5px] leading-relaxed text-slate-600 outline-none focus:border-violet-400"
                     />
