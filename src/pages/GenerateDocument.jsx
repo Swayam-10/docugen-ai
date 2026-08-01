@@ -17,8 +17,7 @@ import {
 import Topbar from '../components/Topbar'
 import { popularTypes } from '../data/documents'
 import { useDocuments } from '../context/DocumentsContext'
-import { generateDocument } from '../lib/generateDocument'
-import { api } from '../lib/api'
+import { api, getToken } from '../lib/api'
 
 const steps = ['Input', 'Select Type', 'Generate', 'Preview']
 const iconMap = { ClipboardList, FileBarChart, FileCog, FileCode2, BookOpen }
@@ -34,6 +33,7 @@ export default function GenerateDocument() {
   const [docType, setDocType] = useState(searchParams.get('type') || 'Meeting Minutes')
   const [dragging, setDragging] = useState(false)
   const [fileName, setFileName] = useState(null)
+  const [fileObject, setFileObject] = useState(null)
   const [rawText, setRawText] = useState('')
   const [fileNote, setFileNote] = useState('')
   const [generating, setGenerating] = useState(false)
@@ -48,28 +48,29 @@ export default function GenerateDocument() {
 
   const readFile = (file) => {
     setFileName(file.name)
-    const reader = new FileReader()
-    reader.onload = () => {
-      let raw = String(reader.result || '')
-      // Filter out non-printable binary junk characters
-      let cleaned = raw.replace(/[^\x20-\x7E\n\r\t]/g, ' ').replace(/\s+/g, ' ').trim()
-      const cleanWords = cleaned.split(/\s+/).filter((w) => w.length > 1 && /^[a-zA-Z0-9.,!?'"()\-]+$/.test(w))
+    setFileObject(file)
 
-      if (cleanWords.length < 15) {
-        const docName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ')
-        cleaned = `Project documentation content loaded for "${docName}". This document covers executive summary, project goals, functional specifications, system architecture, procedural workflows, and assigned action items.`
-      } else {
-        cleaned = cleanWords.slice(0, 1000).join(' ')
+    const isTextReadable = TEXT_READABLE.some((ext) => file.name.toLowerCase().endsWith(ext))
+
+    if (isTextReadable) {
+      const reader = new FileReader()
+      reader.onload = () => {
+        const text = String(reader.result || '')
+        setRawText(text)
+        const wordCount = text.trim().split(/\s+/).filter(Boolean).length
+        setFileNote(`File "${file.name}" loaded (${wordCount} words).`)
       }
-
-      setRawText(cleaned)
-      const wordCount = cleaned.split(/\s+/).filter(Boolean).length
-      setFileNote(`File "${file.name}" loaded successfully (${wordCount} words extracted).`)
+      reader.readAsText(file)
+    } else {
+      // PDF/DOCX aren't readable as plain text in-browser -- the actual
+      // bytes get uploaded to the backend, which extracts real text via
+      // pdf-parse / mammoth. We don't guess at content here.
+      setRawText('')
+      setFileNote(`"${file.name}" will be uploaded and processed by the AI service.`)
     }
-    reader.readAsText(file)
   }
 
-  const canProceedStep0 = rawText.trim().length > 0 || Boolean(fileName)
+  const canProceedStep0 = rawText.trim().length > 0 || Boolean(fileObject)
   const canGenerate = Boolean(docType) && canProceedStep0
 
   const goStep = (n) => {
@@ -86,18 +87,39 @@ export default function GenerateDocument() {
     setGenerating(true)
     setStep(2)
 
-    const inputText = rawText.trim() || `Uploaded document reference: ${fileName}`
-
     try {
-      const doc = await api.post('/documents/generate', { type: docType, rawText: inputText, fileName })
+      let doc
+
+      const needsFileUpload = tab === 'upload' && fileObject && !rawText.trim()
+
+      if (needsFileUpload) {
+        // PDF/DOCX (or anything else) that couldn't be read as plain text
+        // in-browser -- send the actual file to the backend for real
+        // extraction + AI generation.
+        const formData = new FormData()
+        formData.append('file', fileObject)
+        formData.append('type', docType)
+
+        const token = getToken()
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          body: formData,
+        })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(data.error || data.message || 'Generation failed')
+        doc = data
+      } else {
+        doc = await api.post('/generate', { type: docType, rawText, fileName })
+      }
+
       setResult(doc)
-      setGenerating(false)
       setStep(3)
     } catch (err) {
-      const fallbackDoc = generateDocument({ type: docType, rawText: inputText, fileName })
-      setResult(fallbackDoc)
+      setError(err.message || 'Could not reach the AI service -- make sure the backend server is running.')
+      setStep(1)
+    } finally {
       setGenerating(false)
-      setStep(3)
     }
   }
 
@@ -111,6 +133,7 @@ export default function GenerateDocument() {
     setStep(0)
     setTab('upload')
     setFileName(null)
+    setFileObject(null)
     setRawText('')
     setFileNote('')
     setResult(null)
@@ -309,6 +332,7 @@ export default function GenerateDocument() {
                 )
               })}
             </div>
+            {error && <p className="mt-4 text-[13px] font-medium text-rose-500">{error}</p>}
             <div className="mt-6 flex gap-3">
               <button onClick={() => goStep(0)} className="rounded-xl border border-slate-200 px-6 py-3 text-[13.5px] font-semibold text-slate-600 hover:bg-slate-50">
                 Back
