@@ -2,20 +2,28 @@ import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import { connectDB } from './config/db.js'
+
 import authRoutes from './routes/authRoutes.js'
 import documentRoutes from './routes/documentRoutes.js'
 import aiRoutes from './routes/aiRoutes.js'
 import statRoutes from './routes/statRoutes.js'
+
 import { generateRouter } from './src/routes/generate.js'
 import { exportRouter } from './src/routes/export.js'
 
 const app = express()
 const PORT = process.env.PORT || 5000
 
+// =======================
+// Middleware
+// =======================
 app.use(cors())
 app.use(express.json({ limit: '25mb' }))
 app.use(express.urlencoded({ extended: true, limit: '25mb' }))
 
+// =======================
+// Root Route
+// =======================
 app.get('/', (req, res) => {
   res.send(`
     <!DOCTYPE html>
@@ -56,15 +64,21 @@ app.get('/', (req, res) => {
   `)
 })
 
+// =======================
+// Health Check
+// =======================
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
+    provider: process.env.AI_PROVIDER || 'openai',
     timestamp: new Date().toISOString(),
     service: 'DocuGen AI Backend REST API Server',
-    aiProvider: process.env.AI_PROVIDER || 'openai',
   })
 })
 
+// =======================
+// Routes
+// =======================
 // Auth, documents, chat, stats - Member 2 & 3's routes (DB/auth backed)
 app.use('/api/auth', authRoutes)
 app.use('/api/documents', documentRoutes)
@@ -75,27 +89,40 @@ app.use('/api/stats', statRoutes)
 app.use('/api/generate', generateRouter)
 app.use('/api/export', exportRouter)
 
+// =======================
+// 404
+// =======================
 app.use('/api/*', (req, res) => {
   res.status(404).json({ message: 'API Endpoint not found' })
 })
 
+// =======================
+// Error Handler
+// =======================
 // Multer errors (bad file type, too large) and general errors both land here
 app.use((err, req, res, next) => {
   console.error('[Server Error]', err)
   if (err.message && err.message.includes('Unsupported file type')) {
     return res.status(400).json({ error: err.message })
   }
-  res.status(err.status || 500).json({
-    message: err.message || 'Internal Server Error',
-    error: process.env.NODE_ENV === 'development' ? err : undefined,
-  })
+  res.status(err.status || 500).json({ message: err.message || 'Internal Server Error' })
 })
 
+// =======================
+// Start Server
+// =======================
 async function startServer() {
-  await connectDB()
-  app.listen(PORT, () => {
-    console.log(`[DocuGen AI Backend] Server running on http://localhost:${PORT}`)
-  })
+  try {
+    await connectDB()
+    app.listen(PORT, () => {
+      console.log(`🚀 DocuGen AI Backend running at:`)
+      console.log(`http://localhost:${PORT}`)
+    })
+  } catch (error) {
+    console.error('Database connection failed')
+    console.error(error)
+    process.exit(1)
+  }
 }
 
 startServer()

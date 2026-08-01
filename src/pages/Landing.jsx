@@ -20,12 +20,6 @@ export default function Landing() {
           </div>
           <span className="text-[16px] font-bold">DocuGen AI</span>
         </div>
-        {/* <div className="hidden items-center gap-8 text-[13.5px] font-medium text-slate-500 md:flex">
-          <a href="#features" className="hover:text-slate-900">Features</a>
-          <a href="#templates" className="hover:text-slate-900">Templates</a>
-          <a href="#how" className="hover:text-slate-900">How it Works</a>
-          <a href="#pricing" className="hover:text-slate-900">Pricing</a>
-        </div> */}
         <div className="flex items-center gap-3">
           <Link to="/login" className="rounded-lg bg-violet-600 px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-sm shadow-violet-200 hover:bg-violet-700">
             Log In
