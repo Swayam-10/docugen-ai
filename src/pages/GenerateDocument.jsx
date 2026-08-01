@@ -47,7 +47,6 @@ export default function GenerateDocument() {
   }, [searchParams])
 
   const readFile = (file) => {
-<<<<<<< HEAD
     setFileName(file.name)
     setFileObject(file)
 
@@ -69,38 +68,7 @@ export default function GenerateDocument() {
       setRawText('')
       setFileNote(`"${file.name}" will be uploaded and processed by the AI service.`)
     }
-=======
-  setFileName(file.name)
-
-  const extension = file.name.toLowerCase().split('.').pop()
-
-  if (['txt', 'md', 'csv', 'json'].includes(extension)) {
-    const reader = new FileReader()
-
-    reader.onload = () => {
-      const text = reader.result || ''
-
-      const cleaned = text
-        .replace(/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F-\x9F]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-
-      setRawText(cleaned)
-
-      const words = cleaned.split(/\s+/).filter(Boolean).length
-
-      setFileNote(`Loaded ${words} words.`)
-    }
-
-    reader.readAsText(file)
-  } else {
-    setRawText('')
-    setFileNote(
-      `${file.name} uploaded successfully. PDF/DOCX extraction will be handled by the server.`
-    )
->>>>>>> 27ce1d92ac47770cc7789247b65530ac9644b9fc
   }
-}
 
   const canProceedStep0 = rawText.trim().length > 0 || Boolean(fileObject)
   const canGenerate = Boolean(docType) && canProceedStep0
@@ -249,7 +217,7 @@ export default function GenerateDocument() {
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept=".txt,.md,.csv,.json"
+                      accept=".txt,.md,.csv,.json,.pdf,.docx"
                       className="hidden"
                       onChange={(e) => e.target.files[0] && readFile(e.target.files[0])}
                     />
